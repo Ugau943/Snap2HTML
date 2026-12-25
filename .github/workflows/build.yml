@@ -1,0 +1,22 @@
+name: Compile Snap2HTML
+on:
+  push:
+    branches: [build-created-column]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild Snap2HTML.sln /t:Rebuild /p:Configuration=Release "/p:Platform=Any CPU"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snap2HTML-Created
+          path: |
+            Snap2HTML/bin/Release/*
+            !Snap2HTML/bin/Release/*.pdb
+            LICENSE
+          if-no-files-found: error
