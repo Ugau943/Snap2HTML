@@ -928,6 +928,7 @@
         var SUBINDEX_NAME = 0;
         var SUBINDEX_SIZE = 1;
         var SUBINDEX_DATE = 2;
+        var SUBINDEX_CREATED = 3;
 
 		var FOLDER_SIZE_ERROR = "-1";	// Size if the folder could not be read
 
@@ -939,6 +940,7 @@
 		var SEARCH_FILENAMES_SIZE = 2;
 		var SEARCH_FILENAMES_DATE = 3;
 		var SEARCH_FILENAMES_FILENAME_ORIGINAL = 4;
+		var SEARCH_FILENAMES_CREATED = 5;
 
 		var NUMBER_BASE = 36;	// number are stored in BASE36 to save space
 
@@ -1169,6 +1171,7 @@
 						dir.size,					// SEARCH_FILENAMES_SIZE
 						dir.date,					// SEARCH_FILENAMES_DATE
 						dir.name,					// SEARCH_FILENAMES_FILENAME_ORIGINAL
+						dir.created, // SEARCH_FILENAMES_CREATED
 					]
 
                     SearchData_LocationRaw[nFound] = getFullPath(dir.parent);
@@ -1189,6 +1192,7 @@
 							files[i].size,					// SEARCH_FILENAMES_SIZE
 							files[i].date,					// SEARCH_FILENAMES_DATE
 							files[i].name,					// SEARCH_FILENAMES_FILENAME_ORIGINAL
+							files[i].created, // SEARCH_FILENAMES_CREATED
 						]
 
 						SearchData_LocationRaw[nFound] = getFullPath(c);
@@ -1302,7 +1306,8 @@
 											"<th>Name</th>" + 
 											locationHtml + 
 											"<th>Size</th>" + 
-											"<th>Modified</th>" + 
+											"<th>Modified</th>" +
+											"<th>Created</th>" +
 										"</tr>" + 
 									"</thead>";
 									
@@ -1373,6 +1378,7 @@
 										locationHtml +
 										"<td class='size' data-sort='" + SearchData_Item[cacheIndex][SEARCH_FILENAMES_SIZE] + "'>" + bytesToSize(SearchData_Item[cacheIndex][SEARCH_FILENAMES_SIZE]) + "</td>" +
 										"<td class='date' data-sort='" + SearchData_Item[cacheIndex][SEARCH_FILENAMES_DATE] + "'>" + timestampToDate(SearchData_Item[cacheIndex][SEARCH_FILENAMES_DATE]) + "</td>" +
+										creationDateCell(SearchData_Item[cacheIndex][SEARCH_FILENAMES_CREATED]) +
 									"</tr>";
 
 								currentView.push({ 
@@ -1416,6 +1422,7 @@
 											locationHtml +
 											"<td class='size' data-sort='" + SearchData_Item[cacheIndex][SEARCH_FILENAMES_SIZE] + "'>" + bytesToSize(SearchData_Item[cacheIndex][SEARCH_FILENAMES_SIZE]) + "</td>" +
 											"<td class='date' data-sort='" + SearchData_Item[cacheIndex][SEARCH_FILENAMES_DATE] + "'>" + timestampToDate(SearchData_Item[cacheIndex][SEARCH_FILENAMES_DATE]) + "</td>" +
+											creationDateCell(SearchData_Item[cacheIndex][SEARCH_FILENAMES_CREATED]) +
 										"</tr>";
 
 								currentView.push({ 
@@ -1462,9 +1469,9 @@
 					$("#search_indicator").hide();
 					addFolderClickEventHandlers();
 
-					var tablesorterHeaders = { 1: { sorter: 'datasort' }, 2: { sorter: 'datasort' } }
+					var tablesorterHeaders = { 1: { sorter: 'datasort' }, 2: { sorter: 'datasort' }, 3: { sorter: 'datasort' } }
 					if (viewOptions.showSearchLocationColumn) {
-						tablesorterHeaders = { 2: { sorter: 'datasort' }, 3: { sorter: 'datasort' } }
+						tablesorterHeaders = { 2: { sorter: 'datasort' }, 3: { sorter: 'datasort' }, 4: { sorter: 'datasort' } }
 					}
 
 					$("#files").tablesorter({
@@ -1542,7 +1549,8 @@
 							"<tr>" + 
 								"<th>Name</th>" + 
 								"<th>Size</th>" + 
-								"<th>Modified</th>" + 
+								"<th>Modified</th>" +
+								"<th>Created</th>" +
 							"</tr>" + 
 						"</thead>";
 				
@@ -1560,6 +1568,7 @@
 							"<td>❌ The contents of this folder could not be read</td>" +
 							"<td></td>" +
 							"<td></td>" +
+							"<td></td>" +
 						"</tr>";
 				}
 
@@ -1573,6 +1582,7 @@
 							"<td class='folder-icon'><span class='file-folder'><a href='#' class='folder_link' id='" + subdirs[c].id + "'> " + subdirs[c].name + "</a></span></td>" +
 							"<td class='size' data-sort='" + subdirs[c].size + "'>" + bytesToSize(subdirs[c].size) + "</td>" +
 							"<td class='date' data-sort='" + subdirs[c].date + "'>" + timestampToDate(subdirs[c].date) + "</td>" +
+							creationDateCell(subdirs[c].created) +
 						"</tr>";
 					currentView.push({
 						"name": subdirs[c].name,
@@ -1600,6 +1610,7 @@
 							"<td class='file-icon'><span class='file'>" + fileHtml + "</span></td>" +
 							"<td class='size' data-sort='" + files[c].size + "'>" + bytesToSize(files[c].size) + "</td>" +
 							"<td class='date' data-sort='" + files[c].date + "'>" + timestampToDate(files[c].date) + "</td>" +
+							creationDateCell(files[c].created) +
 						"</tr>";
 					currentView.push({ 
 						"name": files[c].name,
@@ -1621,7 +1632,8 @@
 					sortInitialOrder: "desc",
 					headers: {
 						1: { sorter: 'datasort' },
-						2: { sorter: 'datasort' }
+						2: { sorter: 'datasort' },
+						3: { sorter: 'datasort' }
 					}
 				});
 
@@ -1930,6 +1942,7 @@
 					name: dir[SUBINDEX_NAME],
 					size: error ? 0 : parseInt(dir[SUBINDEX_SIZE], NUMBER_BASE),
 					date: parseInt(dir[SUBINDEX_DATE], NUMBER_BASE),
+					created: dir.length > SUBINDEX_CREATED ? parseInt(dir[SUBINDEX_CREATED], NUMBER_BASE) : null,
 					error: error,
 					parent: parentId === -1 ? 0 : parentId + snap.rootDirOffsets[dirId],
 				}
@@ -1956,6 +1969,7 @@
 						name: file[SUBINDEX_NAME],
 						size: parseInt(file[SUBINDEX_SIZE], NUMBER_BASE),
 						date: parseInt(file[SUBINDEX_DATE], NUMBER_BASE),
+						created: file.length > SUBINDEX_CREATED ? parseInt(file[SUBINDEX_CREATED], NUMBER_BASE) : null,
 					});
 				}
 				return result;
@@ -2023,6 +2037,11 @@
 				} else {
 					return bytes + ' bytes';
 				}
+			}
+
+			function creationDateCell(timestamp) {
+				if (timestamp == null) return "<td class='date'></td>";
+				return "<td class='date' data-sort='" + timestamp + "'>" + timestampToDate(timestamp) + "</td>";
 			}
 
 			function timestampToDate(timestamp) {

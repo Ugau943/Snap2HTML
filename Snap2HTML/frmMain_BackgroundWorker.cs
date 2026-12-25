@@ -283,13 +283,15 @@ namespace Snap2HTML
 
                 var folderSize = dir.Error == null ? dir.DeepSize : -1;
 
-                // Add the folder: name*size*modified
+                // Add the folder: name*size*modified*created
                 result.Append( "\"" )
                       .Append(HttpUtility.JavaScriptStringEncode(dir.Name))
                       .Append( "*" )
                       .Append( Utils.DecimalToArbitrarySystem(folderSize, 36) )
                       .Append( "*" )
                       .Append(Utils.DecimalToArbitrarySystem(dir.Modified, 36) )
+                      .Append("*")
+                      .Append(Utils.DecimalToArbitrarySystem(dir.Created, 36))
                       .Append( "\"," );
 
                 // Add reference to parent folder
@@ -302,7 +304,7 @@ namespace Snap2HTML
                       .Append( String.Join( "*", subdirs[dir.FullPath].ToArray() ) )
                       .Append( "\"" );
 
-                //Add each file: name*size*modified
+                //Add each file: name*size*modified*created
                 foreach (var file in dir.Files)
                 {
                     result.Append(",\"")
@@ -311,6 +313,8 @@ namespace Snap2HTML
                           .Append(Utils.DecimalToArbitrarySystem(file.Size, 36))
                           .Append("*")
                           .Append(Utils.DecimalToArbitrarySystem(file.Modified, 36))
+                          .Append("*")
+                          .Append(Utils.DecimalToArbitrarySystem(file.Created, 36))
                           .Append("\"");
                 }
 

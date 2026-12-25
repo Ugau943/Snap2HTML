@@ -103,9 +103,9 @@
         }
 
     Folder & file items:
-      - These are strings with the name, size and modified date.
-      - Format: "name*size*date".
-      - Date is in UNIX ("epoch") format.
+      - These are strings with the name, size, modified date and creation date.
+      - Format: "name*size*modified*created".
+      - Both dates are in UNIX ("epoch") format.
       - Size is in bytes.
       - Dates & sizes are numbers stored in base 36. To parse 
         in JavaScript: var n = parseInt(base36numberAsString, 36)
@@ -115,12 +115,12 @@
     Thus, a folder with two files and two empty subfolders would have the 
     following structure:
       [
-        ["rootdir*size*date",-1,"1*2","file 1*size*date","file 2*size*date", {...}]
-        ["subdir1*size*date",0]
-        ["subdir2*size*date",0]
+        ["rootdir*size*modified*created",-1,"1*2","file 1*size*modified*created","file 2*size*modified*created", {...}]
+        ["subdir1*size*modified*created",0]
+        ["subdir2*size*modified*created",0]
       ]
     
-    Real example:
+    Legacy example without creation dates:
       [    
         ["Snap2html Example*J1X*SOY9R9",-1,"1*3*4","File in root folder.txt*3GO*SOY9O7",{"title":"Snap2html Example","sourceDir":"C:\\temp\\Snap2html Example","linkRoot":"file:\/\/\/C:\/temp\/Snap2html%20Example","numDirs":5,"numFiles":5,"timestamp":1766493031,"totBytes":24693}],
         ["Folder 1*X0*SOY9MI",0,"2","File in Folder 1.txt*W0*SOY9NT"],

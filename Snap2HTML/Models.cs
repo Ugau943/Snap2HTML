@@ -36,12 +36,14 @@ namespace Snap2HTML
         public string Name { get; }
         public long Size { get; }
         public int Modified { get; }
+        public long Created { get; }
 
         public SnappedFile(FileInfo file)
         {
             this.Name = file.Name;
             this.Size = file.Length;
             this.Modified = Utils.ToUnixTimestamp(file.LastWriteTime.ToLocalTime());
+            this.Created = new System.DateTimeOffset(file.CreationTimeUtc).ToUnixTimeSeconds();
         }
     }
 
@@ -51,6 +53,7 @@ namespace Snap2HTML
         public string Path { get; }
         public string FullPath { get; }
         public int Modified { get; }
+        public long Created { get; }
         public long Size { get; set; } = 0; // Only this folder
         public long DeepSize { get; set; } = 0; // Including all subfolders
         public List<SnappedFile> Files { get; }
@@ -75,6 +78,7 @@ namespace Snap2HTML
             }
 
             this.Modified = Utils.ToUnixTimestamp(dir.LastWriteTime.ToLocalTime());
+            this.Created = new System.DateTimeOffset(dir.CreationTimeUtc).ToUnixTimeSeconds();
 
             this.Files = new List<SnappedFile>();
         }
